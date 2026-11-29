@@ -1,4 +1,4 @@
-Faker==38.2.0
+Faker==40.63.0
 pandas==2.3.3
 pyarrow==23.0.1
 
@@ -13,5 +13,5 @@ pyarrow==23.0.1
 # superset/requirements.txt, which must be the newest, and checks that
 # Superset's duckdb reads what each build wrote.
 dbt-core==1.12.6
-dbt-duckdb==1.11.0
+dbt-duckdb==1.11.1
 duckdb==1.5.6
