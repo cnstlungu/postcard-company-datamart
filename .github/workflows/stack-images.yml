@@ -47,7 +47,7 @@ jobs:
           out="$RUNNER_TEMP/postcard_company"
           copy() { docker run --rm -v "$out:/datamart/postcard_company" stack-postcard_company; }
           # The container runs as root, so edit what it wrote as root too.
-          edit() { docker run --rm -v "$out:/d" busybox:1.37.0 sh -c "$1"; }
+          edit() { docker run --rm -v "$out:/d" busybox:1.38.0 sh -c "$1"; }
 
           echo "--- an older copy, from before this image or another tag: refreshed"
           mkdir -p "$out/target"

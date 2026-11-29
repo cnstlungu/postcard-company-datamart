@@ -2,7 +2,7 @@
 # portable-data-stack-* repos, which build this directory at the tag their
 # DATAMART_REF points to and run it on every `docker compose up` with their
 # ./dbt/postcard_company bind-mounted at /datamart/postcard_company.
-FROM busybox:1.37.0
+FROM busybox:1.38.0
 
 COPY . /src/postcard_company
 
