@@ -21,8 +21,28 @@ fi
 
 # Superset encrypts stored connection URIs with SECRET_KEY, so this has to run
 # with the same key the server will use - which is why it is here and not in
-# the image.
+# the image. Superset only ever reads the warehouse, so mark DW read-only before
+# importing dashboards or serving queries.
 superset set_database_uri -d DW -u duckdb:///superset_home/db/datamart.duckdb
+python - <<'PY'
+import json
+
+from superset.app import create_app
+
+app = create_app()
+with app.app_context():
+    from superset.extensions import db
+    from superset.models.core import Database
+
+    dw = db.session.query(Database).filter_by(database_name="DW").one_or_none()
+    if dw is not None:
+        extra = json.loads(dw.extra) if dw.extra else {}
+        engine_params = extra.setdefault("engine_params", {})
+        connect_args = engine_params.setdefault("connect_args", {})
+        connect_args["read_only"] = True
+        dw.extra = json.dumps(extra)
+        db.session.commit()
+PY
 
 if superset fab list-users 2>/dev/null | SUPERSET_ADMIN="${SUPERSET_ADMIN}" awk '
     BEGIN { target = "username:" ENVIRON["SUPERSET_ADMIN"]; n = length(target); found = 0 }

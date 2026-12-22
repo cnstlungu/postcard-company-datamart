@@ -72,6 +72,77 @@ jobs:
           copy
           cmp postcard_company/dbt_project.yml "$out/dbt_project.yml"
 
+      # Verify Superset starts cleanly with an empty read-only /app/superset_home/db
+      # (as in Dagster/Mage before the first pipeline run) and queries a read-only
+      # DuckDB warehouse through its DW SQLAlchemy connection without write access.
+      - name: Check Superset read-only DuckDB connection
+        if: matrix.context == 'superset'
+        run: |
+          empty_dir="$RUNNER_TEMP/superset-empty-db"
+          ro_dir="$RUNNER_TEMP/superset-ro-db"
+          mkdir -p "$empty_dir" "$ro_dir"
+
+          echo "--- startup against empty :ro db dir (pre-pipeline state)"
+          docker run --rm -i \
+            -e SUPERSET_ADMIN=admin \
+            -e SUPERSET_PASSWORD=admin \
+            -e SUPERSET_SECRET_KEY=ci-test-secret-key-not-for-production \
+            -v "$empty_dir:/app/superset_home/db:ro" \
+            stack-superset \
+            python - <<'CHECK'
+          import json
+          from superset.app import create_app
+
+          app = create_app()
+          with app.app_context():
+              from superset.extensions import db
+              from superset.models.core import Database
+
+              dw = db.session.query(Database).filter_by(database_name="DW").one()
+              extra = json.loads(dw.extra)
+              assert extra["engine_params"]["connect_args"]["read_only"] is True, extra
+              print("DW configured read-only cleanly against empty :ro dir:", extra)
+          CHECK
+          test -z "$(ls -A "$empty_dir")"
+
+          echo "--- query against populated 0644 :ro DuckDB file via Superset DW engine"
+          docker run --rm -i -u 0:0 --entrypoint python -v "$ro_dir:/db" stack-superset - <<'SEED'
+          import os, duckdb
+          con = duckdb.connect("/db/datamart.duckdb")
+          con.execute("CREATE TABLE probe AS SELECT 42 AS answer")
+          con.close()
+          os.chmod("/db/datamart.duckdb", 0o644)
+          SEED
+
+          docker run --rm -i \
+            -e SUPERSET_ADMIN=admin \
+            -e SUPERSET_PASSWORD=admin \
+            -e SUPERSET_SECRET_KEY=ci-test-secret-key-not-for-production \
+            -v "$ro_dir:/app/superset_home/db:ro" \
+            stack-superset \
+            python - <<'CHECK'
+          from sqlalchemy import text
+          from superset.app import create_app
+
+          app = create_app()
+          with app.app_context():
+              from superset.extensions import db
+              from superset.models.core import Database
+
+              dw = db.session.query(Database).filter_by(database_name="DW").one()
+              with dw.get_sqla_engine() as engine:
+                  with engine.connect() as conn:
+                      val = conn.execute(text("SELECT answer FROM probe")).scalar()
+                      assert val == 42, f"unexpected value: {val}"
+                      try:
+                          conn.execute(text("CREATE TABLE should_fail (x INT)"))
+                      except Exception as e:
+                          assert "read-only" in str(e).lower(), f"unexpected error: {e}"
+                          print(f"DW read-only verified (SELECT={val}, write rejected: {e})")
+                      else:
+                          raise AssertionError("Expected write via DW to fail in read-only mode")
+          CHECK
+
   images:
     name: Collect base images
     # Only on the weekly run and on demand: base images change far less often
