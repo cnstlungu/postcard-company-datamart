@@ -23,6 +23,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     env:
       DBT_PROFILES_DIR: ${{ github.workspace }}/postcard_company
       DUCKDB_FILE_PATH: ${{ github.workspace }}/shared/db/datamart.duckdb
@@ -77,6 +78,7 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
