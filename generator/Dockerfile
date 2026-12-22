@@ -1,4 +1,4 @@
-FROM python:3.11-slim
+FROM python:3.12-slim
 
 # Built by the portable-data-stack-* repos straight from this directory, at the
 # tag their DATAMART_REF points to. The build context is this directory, not

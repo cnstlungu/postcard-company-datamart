@@ -1,0 +1,58 @@
+name: Scan base images
+
+# Reusable Trivy image-scanning workflow called by the portable-data-stack-*
+# repositories on weekly schedule and manual dispatch.
+# Note: remote git-built images (generator, dbt, superset from this repository)
+# are scanned directly by this repository's own stack-images.yml weekly workflow.
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  images:
+    name: Collect base images
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      matrix: ${{ steps.collect.outputs.matrix }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Read the image refs out of the Dockerfiles and compose file
+        id: collect
+        run: |
+          matrix=$(
+            {
+              grep -h '^FROM ' */Dockerfile 2>/dev/null | awk '{print $2}' || true
+              grep -hE '^[[:space:]]+image: ' docker-compose.yml 2>/dev/null | awk '{print $2}' || true
+            } | grep -v '\${' | sort -u | jq -R . | jq -sc .
+          )
+          echo "$matrix"
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+
+  scan:
+    name: Scan ${{ matrix.image }}
+    needs: images
+    if: needs.images.outputs.matrix != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ${{ fromJSON(needs.images.outputs.matrix) }}
+    steps:
+      # Reports rather than gates. These are upstream releases we pin but do not
+      # control, so a fresh CVE should be visible here without turning the build
+      # red until upstream ships a fix. Set exit-code to 1 to make it a gate.
+      - name: Scan for known vulnerabilities
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ matrix.image }}
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          format: table
+          exit-code: "0"
