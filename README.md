@@ -31,6 +31,7 @@ lineage - is published from `main` at
 - dim_customer
 - dim_date
 - dim_geography
+- dim_product
 - dim_sales_agent
 
 ## Facts
@@ -39,22 +40,21 @@ lineage - is published from `main` at
 
 # Getting started
 
-The data is generated as parquet files by a Python script `generator/generate.py` using user-defined assets `assets.py`. These may be adjusted as per needs.
+The data is generated as parquet files by `generator/generate.py`, whose channels, cities, and resellers constants may be adjusted as per needs.
 
 
 ## Setting up the project
 
-1. Rename `.env.example` to `.env`. It holds the dbt profiles directory and
-   the paths to the database file (datamart.duckdb) and the parquet inputs,
+1. Copy `.env.example` to `.env`. It holds the dbt profiles directory and
+   the paths to the database file (`shared/db/datamart.duckdb`, created
+   automatically by DuckDB on first run) and the parquet inputs,
    all relative to the repository root - so run the commands below from there.
 
-2. Rename `shared\db\datamart.duckdb.example` to `shared\db\datamart.duckdb` or initiate an empty database there with the same name.
-
-3. Create a Python virtual environment and install the packages (Python 3.10 or newer)
+2. Create a Python virtual environment and install the packages (Python 3.10 or newer)
 
 `uv venv .venv && uv pip install -r requirements-ci.txt`
 
-4. Generate the data
+3. Generate the data
 
 `uv run --env-file .env python generator/generate.py`
 
@@ -78,12 +78,12 @@ Four environment variables control it:
 window moves with the calendar. To regenerate a dataset byte for byte, pin both:
 
 ```bash
-SEED=42 DATA_END_DATE=2026-09-13 python generator/generate.py
+SEED=42 DATA_END_DATE=2026-09-13 uv run --env-file .env python generator/generate.py
 ```
 
 For a quick run:
 
-`SEED=42 N_TRANSACTIONS=20000 python generator/generate.py`
+`SEED=42 N_TRANSACTIONS=20000 uv run --env-file .env python generator/generate.py`
 
 The window also has to stay inside `dim_date`, whose range is declared once as
 the `calendar_start` / `calendar_end` vars in
@@ -98,7 +98,7 @@ reaches the warehouse.
 After changing the generator, check it with:
 
 ```bash
-python generator/checks.py
+uv run python generator/checks.py
 ```
 
 
@@ -151,7 +151,7 @@ that no longer resolve, and a failing uniqueness test.
 refresh the two reseller models and everything downstream of them:
 
 ```bash
-dbt run --full-refresh --project-dir postcard_company \
+uv run --env-file .env dbt run --full-refresh --project-dir postcard_company \
   --select staging_reseller_type1_sales+ staging_reseller_type2_sales+
 ```
 
@@ -165,7 +165,7 @@ before the reseller feeds, so they do not move when the reseller numbering does.
 Then confirm:
 
 ```bash
-dbt test --project-dir postcard_company
+uv run --env-file .env dbt test --project-dir postcard_company
 ```
 
 CI exercises this path on every run, so the command above is kept honest.
