@@ -1,7 +1,5 @@
 {{ config(
-      materialized = 'table',
-      unique_key = 'geography_key',
-      schema = 'core'
+      materialized = 'table'
 ) }}
 
 SELECT

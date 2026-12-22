@@ -1,5 +1,3 @@
-{{ config(schema='raw') }}
-
 SELECT
     customer_id,
     first_name,

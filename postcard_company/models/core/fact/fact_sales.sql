@@ -1,7 +1,6 @@
 {{ config(
     materialized = 'incremental',
     unique_key = ['sales_key'],
-    schema = 'core',
     on_schema_change ='fail'
 ) }}
 

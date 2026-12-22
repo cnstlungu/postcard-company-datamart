@@ -1,5 +1,3 @@
-{{ config(schema='staging') }}
-
 SELECT  
 
     product_id, 

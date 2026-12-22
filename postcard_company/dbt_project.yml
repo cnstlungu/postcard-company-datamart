@@ -26,16 +26,15 @@ vars:
   calendar_start: '2010-01-01'
   calendar_end: '2035-12-31'
 
-# Configuring models
-# Full documentation: https://docs.getdbt.com/docs/configuring-models
-
-# In this example config, we tell dbt to build all models in the example/ directory
-# as tables. These settings can be overridden in the individual model files
-# using the `{{ config(...) }}` macro.
 models:
   postcard_company:
-    # Config indicated by + and applies to all files under models/example/
     +materialized: table
+    raw:
+      +schema: raw
+    staging:
+      +schema: staging
+    core:
+      +schema: core
 
 seeds:
   postcard_company:

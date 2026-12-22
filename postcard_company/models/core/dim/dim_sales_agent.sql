@@ -1,8 +1,6 @@
 {{
 config(
-materialized = 'table',
-unique_key = 'sales_agent_key',
-schema = 'core'
+materialized = 'table'
 )
 }}
 

@@ -1,5 +1,3 @@
-{{ config(schema='staging') }}
-
 WITH staging_channels AS (
 SELECT 
     channel_id, 
