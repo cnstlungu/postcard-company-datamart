@@ -29,7 +29,7 @@ id,cityname,countryname,regionname
 28,Kazan,Russia,Eastern Europe
 29,Ufa,Russia,Eastern Europe
 30,Chelyabinsk,Russia,Eastern Europe
-31,Donetsk ,Ukraine,Eastern Europe
+31,Donetsk,Ukraine,Eastern Europe
 32,Napoli (Naples),Italy,Southern Europe
 33,Birmingham,UK,Western Europe
 34,Perm,Russia,Eastern Europe
@@ -93,7 +93,7 @@ id,cityname,countryname,regionname
 92,Duisburg,Germany,Central Europe
 93,Lipetsk,Russia,Eastern Europe
 94,Hannover,Germany,Central Europe
-95,Mykolaiv ,Ukraine,Eastern Europe
+95,Mykolaiv,Ukraine,Eastern Europe
 96,Tula,Russia,Eastern Europe
 97,Oslo,Norway,Northern Europe
 98,Tyumen,Russia,Eastern Europe
