@@ -92,11 +92,12 @@ jobs:
             python - <<'CHECK'
           import json
           from superset.app import create_app
-          from superset.extensions import db
-          from superset.models.core import Database
 
           app = create_app()
           with app.app_context():
+              from superset.extensions import db
+              from superset.models.core import Database
+
               dw = db.session.query(Database).filter_by(database_name="DW").one()
               extra = json.loads(dw.extra)
               assert extra["engine_params"]["connect_args"]["read_only"] is True, extra
@@ -122,11 +123,12 @@ jobs:
             python - <<'CHECK'
           from sqlalchemy import text
           from superset.app import create_app
-          from superset.extensions import db
-          from superset.models.core import Database
 
           app = create_app()
           with app.app_context():
+              from superset.extensions import db
+              from superset.models.core import Database
+
               dw = db.session.query(Database).filter_by(database_name="DW").one()
               with dw.get_sqla_engine() as engine:
                   with engine.connect() as conn:
@@ -135,6 +137,7 @@ jobs:
                       try:
                           conn.execute(text("CREATE TABLE should_fail (x INT)"))
                       except Exception as e:
+                          assert "read-only" in str(e).lower(), f"unexpected error: {e}"
                           print(f"DW read-only verified (SELECT={val}, write rejected: {e})")
                       else:
                           raise AssertionError("Expected write via DW to fail in read-only mode")

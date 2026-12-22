@@ -28,11 +28,12 @@ python - <<'PY'
 import json
 
 from superset.app import create_app
-from superset.extensions import db
-from superset.models.core import Database
 
 app = create_app()
 with app.app_context():
+    from superset.extensions import db
+    from superset.models.core import Database
+
     dw = db.session.query(Database).filter_by(database_name="DW").one_or_none()
     if dw is not None:
         extra = json.loads(dw.extra) if dw.extra else {}
