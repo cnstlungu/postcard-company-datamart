@@ -6,11 +6,11 @@ FROM python:3.11-slim
 
 WORKDIR /generator
 
-RUN pip install uv
+COPY --from=ghcr.io/astral-sh/uv:0.14.0 /uv /usr/local/bin/uv
 
-COPY requirements.txt .
-
-RUN uv pip install --system -r requirements.txt
+COPY requirements.txt /tmp/requirements.txt
+RUN uv pip install --no-cache --system -r /tmp/requirements.txt \
+    && rm -f /tmp/requirements.txt
 
 COPY generate.py .
 

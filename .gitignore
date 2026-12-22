@@ -10,8 +10,6 @@ package-lock.yml
 *.duckdb
 dbt_packages/
 __pycache__/
-*.duckdb
-*.parquet
 *.wal
 .DS_Store
 

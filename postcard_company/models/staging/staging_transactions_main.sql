@@ -1,7 +1,6 @@
 {{
     config(
         materialized='incremental',
-        schema='staging',
         unique_key = 'transaction_id',
         on_schema_change = 'fail'
     )

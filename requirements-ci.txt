@@ -1,6 +1,4 @@
-Faker==40.63.0
-pandas==2.3.3
-pyarrow==23.0.1
+-r generator/requirements.txt
 
 # dbt-core and duckdb are pinned explicitly, not left to resolve from
 # dbt-duckdb. Unpinned they float to the newest release, which is how CI ended

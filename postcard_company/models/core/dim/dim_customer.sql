@@ -1,8 +1,6 @@
 {{
 config(
-materialized = 'table',
-unique_key = 'customer_key',
-schema = 'core'
+materialized = 'table'
 )
 }}
 

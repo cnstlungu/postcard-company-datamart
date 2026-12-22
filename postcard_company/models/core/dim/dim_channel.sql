@@ -1,8 +1,6 @@
 {{
 config(
-materialized = 'table',
-unique_key = 'channel_key',
-schema = 'core'
+materialized = 'table'
 )
 }}
 

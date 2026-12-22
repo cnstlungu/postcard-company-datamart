@@ -1,9 +1,7 @@
 -- https://gist.github.com/adityawarmanfw/0612333605d351f2f1fe5c87e1af20d2
 
 {{ config(
-      materialized = 'table',
-      unique_key = 'date_value',
-      schema = 'core'
+      materialized = 'table'
 ) }}
 
 -- The range comes from the calendar_start / calendar_end vars so the generator

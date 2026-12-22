@@ -1,5 +1,3 @@
-{{ config(schema='raw') }}
-
 SELECT 
     productName, 
     qty, 

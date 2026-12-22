@@ -1,4 +1,3 @@
-{{ config(schema='staging') }}
 WITH 
 
 customers_main AS (

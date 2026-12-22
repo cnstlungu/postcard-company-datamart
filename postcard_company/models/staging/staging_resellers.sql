@@ -1,5 +1,3 @@
-{{ config(schema='staging') }}
-
 SELECT 
     reseller_id::INTEGER AS reseller_id, 
     reseller_name, 

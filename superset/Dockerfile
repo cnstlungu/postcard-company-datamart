@@ -13,7 +13,8 @@ COPY --chown=superset:superset ./assets .
 COPY ./requirements.txt /tmp/requirements.txt
 # Superset runs from the virtualenv in /app/.venv, and the image already has uv.
 # --system would install next to the venv, where Superset never looks.
-RUN uv pip install --no-cache --python /app/.venv/bin/python -r /tmp/requirements.txt
+RUN uv pip install --no-cache --python /app/.venv/bin/python -r /tmp/requirements.txt \
+    && rm -f /tmp/requirements.txt
 COPY --chown=superset:superset ./entrypoint.sh /app/entrypoint.sh
 RUN chmod +x /app/entrypoint.sh
 USER superset
@@ -28,3 +29,4 @@ RUN SUPERSET_SECRET_KEY=schema-migration-only superset db upgrade
 RUN SUPERSET_SECRET_KEY=schema-migration-only superset init
 
 ENTRYPOINT ["/app/entrypoint.sh"]
+CMD ["gunicorn", "--bind", "0.0.0.0:8088", "--access-logfile", "-", "--error-logfile", "-", "--workers", "1", "--worker-class", "gthread", "--threads", "20", "--timeout", "60", "--limit-request-line", "0", "--limit-request-field_size", "0", "superset.app:create_app()"]

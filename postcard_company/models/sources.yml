@@ -5,8 +5,9 @@ sources:
     description: >
       The parquet files written by `generator/generate.py`. They stand in for
       the operational systems a warehouse would normally land data from: the
-      webshop's own transactions, the customer, product and channel masters,
-      and two reseller feeds that arrive in deliberately different shapes.
+      company's own direct transactions, the customer, product and channel
+      masters, and two reseller feeds that arrive in deliberately different
+      shapes.
     config:
       # external_location is a dbt-duckdb feature: it points a source at files
       # rather than a table. It is declared twice on purpose, because the three
@@ -36,15 +37,16 @@ sources:
     tables:
       - name: channels
         description: >
-          Master data: the channels a sale can come through (webshop, phone,
-          reseller and so on). Reference data, rewritten whole on every run.
+          Master data: the channels a sale can come through (`in-store`, `web`,
+          and `mobile app`). Reference data, rewritten whole on every run.
         config:
           freshness: null
 
       - name: customers
         description: >
-          Master data: one row per direct customer, with the address the
-          geography dimension is built from. Rewritten whole on every run.
+          Master data: one row per direct customer, including contact details
+          and mailing address (`dim_geography` is loaded separately from
+          `seeds/geography.csv`). Rewritten whole on every run.
         config:
           freshness: null
 
@@ -57,16 +59,17 @@ sources:
 
       - name: resellers
         description: >
-          Master data: the resellers that sell on the company's behalf, and the
-          country each one covers. Rewritten whole on every run.
+          Master data: the resellers that sell on the company's behalf, along
+          with each reseller's commission rate (`commission_pct`). Rewritten
+          whole on every run.
         config:
           freshness: null
 
       - name: main
         description: >
-          Direct sales - the company's own webshop and phone orders, one row
-          per transaction. The largest feed: `N_TRANSACTIONS` rows, 100,000 by
-          default.
+          Direct sales transactions across the company's own channels
+          (`in-store`, `web`, `mobile app`), one row per transaction:
+          `N_TRANSACTIONS` rows, 100,000 by default.
         config:
           # Cast because the generator writes these dates as strings into
           # the parquet files; freshness needs a timestamp to subtract from.

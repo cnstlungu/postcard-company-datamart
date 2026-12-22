@@ -1,5 +1,3 @@
-{{ config(schema='raw') }}
-
 SELECT 
     reseller_id, 
     reseller_name, 
