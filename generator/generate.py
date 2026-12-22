@@ -47,7 +47,7 @@ if DATA_START < CALENDAR_START or DATA_END > CALENDAR_END:
         f"both this file and postcard_company/dbt_project.yml."
     )
 
-# --- Assets & Constants moved from assets.py ---
+# --- Assets & Constants ---
 
 CHANNELS = [{'channel_name':  'in-store', 'channel_id': 1},
           {'channel_name':  'web', 'channel_id': 2},
@@ -62,11 +62,7 @@ RESELLERS_TRANSACTIONS = [
 {'reseller_id' : 1004, 'reseller_name': 'Mediterranean Postcard Press Association','commission_pct': 0.16}
 ]
 
-def get_channel_distribution(channel):
-    if channel == 'direct':
-        return [*2*('in-store',), *2*('web',), *3*('mobile app',) ]
-    elif channel == 'reseller':
-        return [*1*('in-store',), *3*('web',), *3*('mobile app',) ]
+RESELLER_CHANNEL_DISTRIBUTION = [*1*('in-store',), *3*('web',), *3*('mobile app',)]
 
 def random_date(start=DATA_START, end=DATA_END):
     """Pick a random calendar date between `start` and `end`, both included.
@@ -188,7 +184,7 @@ def generate_type1_reseller_data(n=50000):
                         'Product name': product['name'],
                         'Quantity':  qty,
                         'Total amount': qty * product['price'],
-                        'Sales Channel': choice(get_channel_distribution('reseller')),
+                        'Sales Channel': choice(RESELLER_CHANNEL_DISTRIBUTION),
                         'Customer First Name': first_name,
                         'Customer Last Name': last_name,
                         'Customer Email': f'{first_name}.{last_name}@{fake.free_email_domain()}',
@@ -228,7 +224,7 @@ def generate_type2_reseller_data(n = 50000 ):
                         'productName': product['name'],
                         'qty' : qty,
                         'totalAmount': qty * product['price'] * 1.0,
-                        'salesChannel': choice(get_channel_distribution('reseller')),
+                        'salesChannel': choice(RESELLER_CHANNEL_DISTRIBUTION),
                         'customer': {
                             'firstname': first_name, 
                             'lastname': last_name, 
@@ -247,13 +243,6 @@ def generate_type2_reseller_data(n = 50000 ):
             export.append(transaction)
 
     generate_parquet_file('resellers_type2', export)
-
-def cleanup(directory, ext):
-    import os
-    filelist = [ f for f in os.listdir(directory) if f.endswith(ext) ]
-    for f in filelist:
-        os.remove(os.path.join(directory, f))
-
 
 INPUT_FILES_PATH = os.environ.get('INPUT_FILES_PATH', './shared/parquet')
 
