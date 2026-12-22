@@ -53,7 +53,7 @@ CHANNELS = [{'channel_name':  'in-store', 'channel_id': 1},
           {'channel_name':  'web', 'channel_id': 2},
           {'channel_name':  'mobile app', 'channel_id': 3}]
 
-CITIES = ['Moskva (Moscow)', 'London', 'St Petersburg', 'Berlin', 'Madrid', 'Roma', 'Kiev', 'Paris', 'Bucuresti (Bucharest)', 'Budapest', 'Hamburg', 'Minsk', 'Warszawa (Warsaw)', 'Beograd (Belgrade)', 'Wien (Vienna)', 'Kharkov', 'Barcelona', 'Novosibirsk', 'Nizhny Novgorod', 'Milano (Milan)', 'Ekaterinoburg', 'München (Munich)', 'Praha (Prague)', 'Samara', 'Omsk', 'Sofia', 'Dnepropetrovsk', 'Kazan', 'Ufa', 'Chelyabinsk', 'Donetsk ', 'Napoli (Naples)', 'Birmingham', 'Perm', 'Rostov-Na-Donu', 'Odessa', 'Volgograd', 'Köln (Cologne)', 'Torino (Turin)', 'Voronezh', 'Krasnoyarsk', 'Saratov', 'Zagreb', 'Zaporozhye', 'Lódz', 'Marseille', 'Riga', 'Lvov', 'Athinai (Athens)', 'Salonika', 'Stockholm', 'Kraków', 'Valencia', 'Amsterdam', 'Leeds', 'Tolyatti', 'Kryvy Rig', 'Sevilla', 'Palermo', 'Ulyanovsk', 'Kishinev', 'Genova', 'Izhevsk', 'Frankfurt Am Main', 'Krasnodar', 'Wroclaw (Breslau)', 'Glasgow', 'Yaroslave', 'Khabarovsk', 'Vladivostok', 'Zaragoza', 'Essen', 'Rotterdam', 'Irkutsk', 'Dortmund', 'Stuttgart', 'Barnaul', 'Vilnius', 'Poznan', 'Düsseldorf', 'Novokuznetsk', 'Lisboa (Lisbon)', 'Helsinki', 'Málaga', 'Bremen', 'Sheffield', 'Sarajevo', 'Penza', 'Ryazan', 'Orenburg', 'Naberezhnye Tchelny', 'Duisburg', 'Lipetsk', 'Hannover', 'Mykolaiv ', 'Tula', 'Oslo', 'Tyumen', 'Kobenhavn (Copenhagen)', 'Kemerovo']
+CITIES = ['Moskva (Moscow)', 'London', 'St Petersburg', 'Berlin', 'Madrid', 'Roma', 'Kiev', 'Paris', 'Bucuresti (Bucharest)', 'Budapest', 'Hamburg', 'Minsk', 'Warszawa (Warsaw)', 'Beograd (Belgrade)', 'Wien (Vienna)', 'Kharkov', 'Barcelona', 'Novosibirsk', 'Nizhny Novgorod', 'Milano (Milan)', 'Ekaterinoburg', 'München (Munich)', 'Praha (Prague)', 'Samara', 'Omsk', 'Sofia', 'Dnepropetrovsk', 'Kazan', 'Ufa', 'Chelyabinsk', 'Donetsk', 'Napoli (Naples)', 'Birmingham', 'Perm', 'Rostov-Na-Donu', 'Odessa', 'Volgograd', 'Köln (Cologne)', 'Torino (Turin)', 'Voronezh', 'Krasnoyarsk', 'Saratov', 'Zagreb', 'Zaporozhye', 'Lódz', 'Marseille', 'Riga', 'Lvov', 'Athinai (Athens)', 'Salonika', 'Stockholm', 'Kraków', 'Valencia', 'Amsterdam', 'Leeds', 'Tolyatti', 'Kryvy Rig', 'Sevilla', 'Palermo', 'Ulyanovsk', 'Kishinev', 'Genova', 'Izhevsk', 'Frankfurt Am Main', 'Krasnodar', 'Wroclaw (Breslau)', 'Glasgow', 'Yaroslave', 'Khabarovsk', 'Vladivostok', 'Zaragoza', 'Essen', 'Rotterdam', 'Irkutsk', 'Dortmund', 'Stuttgart', 'Barnaul', 'Vilnius', 'Poznan', 'Düsseldorf', 'Novokuznetsk', 'Lisboa (Lisbon)', 'Helsinki', 'Málaga', 'Bremen', 'Sheffield', 'Sarajevo', 'Penza', 'Ryazan', 'Orenburg', 'Naberezhnye Tchelny', 'Duisburg', 'Lipetsk', 'Hannover', 'Mykolaiv', 'Tula', 'Oslo', 'Tyumen', 'Kobenhavn (Copenhagen)', 'Kemerovo']
 
 RESELLERS_TRANSACTIONS = [
 {'reseller_id' : 1001, 'reseller_name': 'Imaginary Street Press Company','commission_pct': 0.15},
@@ -120,7 +120,7 @@ def generate_main(n=100000):
 
         transaction = {
         	       'transaction_id': next(transaction_id_counter),
-        	       'customer_id': randrange(1,100000),
+        	       'customer_id': randrange(0, 100000),
                        'product_id': product['product_id'],
                        'amount': product['price'] * qty,
                        'qty': qty,
@@ -255,10 +255,14 @@ def cleanup(directory, ext):
         os.remove(os.path.join(directory, f))
 
 
+INPUT_FILES_PATH = os.environ.get('INPUT_FILES_PATH', './shared/parquet')
+
+
 def generate_parquet_file(name, records):
+    os.makedirs(INPUT_FILES_PATH, exist_ok=True)
     df = DataFrame(records)
     table = Table.from_pandas(df)
-    pq.write_table(table, f"{os.environ['INPUT_FILES_PATH']}/{name}.parquet")
+    pq.write_table(table, os.path.join(INPUT_FILES_PATH, f"{name}.parquet"))
 
 # 100,000 is what the README and every portable-data-stack compose file
 # advertise. The default used to be 1,000,000, so anyone running the

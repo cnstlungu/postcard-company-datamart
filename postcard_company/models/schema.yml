@@ -42,6 +42,10 @@ models:
     data_type: INTEGER
     tests:
     - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_channel')
+          field: channel_key
   - name: bought_date_key
     data_type: INTEGER
     tests:
@@ -62,14 +66,26 @@ models:
     data_type: VARCHAR
     tests:
     - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_customer')
+          field: customer_key
   - name: geography_key
     data_type: INTEGER
     tests:
     - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_geography')
+          field: geography_key
   - name: product_key
     data_type: VARCHAR
     tests:
     - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_product')
+          field: product_key
   - name: product_price
     data_type: DOUBLE
   - name: qty
@@ -86,16 +102,23 @@ models:
     description: Transaction identifier from the source system. Unique across all three feeds.
   - name: sales_agent_key
     data_type: INTEGER
+    tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_sales_agent')
+          field: sales_agent_key
+  - name: loaded_timestamp
+    data_type: TIMESTAMP WITH TIME ZONE
+    tests:
+    - not_null
+    description: Timestamp when the source record was loaded into raw; used as the incremental watermark.
   description: One row per sale, unioned from direct sales and both reseller feeds. Grain is one transaction
     per sales agent, so sales_key is the surrogate key over (sales_agent_key, transaction_id).
 - name: dim_sales_agent
   config:
     contract:
       enforced: true
-    constraints:
-    - type: primary_key
-      columns:
-      - sales_agent_key
   columns:
   - name: sales_agent_key
     data_type: INTEGER
@@ -185,6 +208,9 @@ models:
     - not_null
   - name: product_name
     data_type: VARCHAR
+    tests:
+    - unique
+    - not_null
   - name: geography_key
     data_type: INTEGER
   - name: original_product_id

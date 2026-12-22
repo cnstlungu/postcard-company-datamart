@@ -24,7 +24,22 @@ fi
 # the image.
 superset set_database_uri -d DW -u duckdb:///superset_home/db/datamart.duckdb
 
-if superset fab list-users 2>/dev/null | grep -qE "username:${SUPERSET_ADMIN}([^[:alnum:]_]|\$)"; then
+if superset fab list-users 2>/dev/null | SUPERSET_ADMIN="${SUPERSET_ADMIN}" awk '
+    BEGIN { target = "username:" ENVIRON["SUPERSET_ADMIN"]; n = length(target); found = 0 }
+    {
+        s = $0
+        while ((pos = index(s, target)) > 0) {
+            before = (pos == 1) ? "" : substr(s, pos - 1, 1)
+            after = substr(s, pos + n, 1)
+            if ((before == "" || before ~ /[^[:alnum:]_]/) && (after == "" || after ~ /[[:space:]|,]/)) {
+                found = 1
+                exit
+            }
+            s = substr(s, pos + 1)
+        }
+    }
+    END { exit !found }
+'; then
     echo "Superset admin '${SUPERSET_ADMIN}' already exists; leaving it alone."
 else
     superset fab create-admin \

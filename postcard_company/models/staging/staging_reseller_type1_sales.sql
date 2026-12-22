@@ -16,8 +16,8 @@ WITH
 {% if is_incremental() %}
 
 latest_transaction AS (
-    
-select MAX(loaded_timestamp) AS max_transaction  FROM {{ this }}
+
+SELECT COALESCE(MAX(loaded_timestamp), TIMESTAMP '1900-01-01') AS max_transaction FROM {{ this }}
 
 ),
 
@@ -39,7 +39,7 @@ trans_reseller AS (
     "Created Date" AS created_date, 
     "Reseller ID" AS reseller_id,
     "Transaction ID" AS transaction_id,
-    CURRENT_TIMESTAMP AS loaded_timestamp 
+    loaded_timestamp
   FROM
     {{ ref(
       'raw_reseller_type1_sales'
@@ -48,7 +48,7 @@ trans_reseller AS (
       {% if is_incremental() %}
 
   -- this filter will only be applied on an incremental run
-  WHERE loaded_timestamp > (SELECT max_transaction FROM latest_transaction LIMIT 1)
+  WHERE loaded_timestamp >= (SELECT max_transaction FROM latest_transaction LIMIT 1)
 
   {% endif %}
 
@@ -67,14 +67,12 @@ SELECT
   p.geography_key,
   s.commission_pct * total_amount::NUMERIC AS commissionpaid,
   s.commission_pct AS commissionpct,
-  loaded_timestamp
+  t.loaded_timestamp
 FROM
   trans_reseller t
   LEFT JOIN {{ ref('dim_product') }} p
     ON t.product_name = p.product_name
   LEFT JOIN {{ ref('dim_channel') }} c
     ON t.sales_channel = c.channel_name
-  LEFT JOIN {{ ref('dim_customer') }} cu
-    ON t.customer_key = cu.customer_key
   LEFT JOIN {{ ref('dim_sales_agent') }} s
     ON t.reseller_id = s.original_reseller_id
