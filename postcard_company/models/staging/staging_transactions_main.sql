@@ -37,7 +37,7 @@ trans_main AS (
   {% if is_incremental() %}
 
   -- this filter will only be applied on an incremental run
-  where loaded_timestamp > (SELECT max_transaction from latest_transaction LIMIT 1)
+  where loaded_timestamp >= (SELECT max_transaction from latest_transaction LIMIT 1)
 
   {% endif %}
 

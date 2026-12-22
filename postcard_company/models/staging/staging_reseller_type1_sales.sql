@@ -48,7 +48,7 @@ trans_reseller AS (
       {% if is_incremental() %}
 
   -- this filter will only be applied on an incremental run
-  WHERE loaded_timestamp > (SELECT max_transaction FROM latest_transaction LIMIT 1)
+  WHERE loaded_timestamp >= (SELECT max_transaction FROM latest_transaction LIMIT 1)
 
   {% endif %}
 
